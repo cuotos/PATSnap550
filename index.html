@@ -102,9 +102,9 @@
             </div>
 
             <!-- Next PAT ID Indicator -->
-            <div class="text-right">
-                <span class="text-[10px] uppercase tracking-wider text-slate-400 block">Next PAT ID</span>
-                <span id="headerNextAssetId" class="font-mono text-sm font-bold text-yellow-400 bg-slate-800/90 px-2.5 py-1 rounded-lg border border-slate-700">PAT-001</span>
+            <div class="text-right shrink-0">
+                <span class="text-[10px] uppercase tracking-wider text-slate-400 block whitespace-nowrap">Next PAT ID</span>
+                <span id="headerNextAssetId" class="inline-block whitespace-nowrap font-mono text-sm font-bold text-yellow-400 bg-slate-800/90 px-2.5 py-1 rounded-lg border border-slate-700">PAT-001</span>
             </div>
         </div>
     </header>
@@ -124,6 +124,14 @@
                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
                 </svg>
                 <span>START NEW ITEM</span>
+            </button>
+
+            <!-- Retest: scan the label's QR (or type the PAT ID) and start from the last result -->
+            <button id="btnRetestItem" type="button" class="w-full py-5 px-4 rounded-3xl bg-slate-900 hover:bg-slate-800 active:scale-[0.99] border-2 border-yellow-400/60 text-yellow-300 font-extrabold text-xl transition flex items-center justify-center gap-3 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed disabled:active:scale-100">
+                <svg class="w-7 h-7 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h5M20 20v-5h-5M5.5 15a7 7 0 0 0 12.3 2.5M18.5 9A7 7 0 0 0 6.2 6.5"/>
+                </svg>
+                <span>RETEST ITEM <span class="block text-xs font-semibold text-slate-400">scan the label</span></span>
             </button>
 
             <!-- Photographing for step 4 of the open item: preview, TAKE PICTURE, upload, cancel -->
@@ -742,6 +750,27 @@
     </div>
 
     <!-- One-time setup: who is testing and with which tester -->
+    <!-- Retest scanner: camera reads the label's QR; the PAT ID can be typed instead -->
+    <div id="retestModal" class="no-print hidden fixed inset-0 z-50 bg-slate-950/95 backdrop-blur-sm flex flex-col p-4 gap-3 max-w-3xl mx-auto">
+        <div class="flex items-center gap-3">
+            <h2 class="flex-1 text-lg font-extrabold text-white">Retest: scan the label</h2>
+            <button id="btnRetestCancel" type="button" class="px-4 py-3 rounded-xl bg-slate-800 text-slate-200 border border-slate-700 text-sm font-bold">Cancel</button>
+        </div>
+        <div class="relative w-full aspect-square max-h-[55vh] rounded-2xl overflow-hidden bg-black border border-slate-800">
+            <video id="retestVideo" playsinline muted autoplay class="w-full h-full object-cover"></video>
+            <div class="absolute inset-[18%] border-4 border-yellow-400/80 rounded-2xl pointer-events-none"></div>
+        </div>
+        <p id="retestStatus" class="text-sm font-semibold text-slate-300 min-h-[1.25rem]">Point the camera at the QR code on the label.</p>
+        <form id="retestIdForm" class="flex gap-2">
+            <input id="inputRetestId" type="text" autocomplete="off" placeholder="or type the PAT ID" class="flex-1 min-w-0 px-3.5 py-3 rounded-xl bg-slate-900 border border-slate-700 focus:border-yellow-400 focus:outline-none font-mono font-bold text-white text-base">
+            <button id="btnRetestFind" type="submit" class="px-5 py-3 rounded-xl bg-yellow-400 text-slate-950 font-extrabold">Find</button>
+        </form>
+        <div id="retestSignInRow" class="hidden grid grid-cols-2 gap-2">
+            <button id="btnRetestSignIn" type="button" class="py-3 rounded-xl bg-slate-800 border border-slate-700 text-yellow-300 font-bold text-sm">Sign in &amp; search the Sheet</button>
+            <button id="btnRetestSkip" type="button" class="py-3 rounded-xl bg-slate-800 border border-slate-700 text-slate-200 font-bold text-sm">Carry on without</button>
+        </div>
+    </div>
+
     <div id="testerSetupModal" class="no-print hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-4">
         <form id="testerSetupForm" class="bg-slate-900 border border-slate-700 rounded-3xl p-5 max-w-sm w-full shadow-2xl flex flex-col gap-3">
             <h3 class="font-extrabold text-lg text-white">Who's testing, and which tester?</h3>
@@ -948,6 +977,16 @@
                 btnOutcomePass: document.getElementById('btnOutcomePass'),
                 btnOutcomeFail: document.getElementById('btnOutcomeFail'),
                 btnStartItem: document.getElementById('btnStartItem'),
+                btnRetestItem: document.getElementById('btnRetestItem'),
+                retestModal: document.getElementById('retestModal'),
+                retestVideo: document.getElementById('retestVideo'),
+                retestStatus: document.getElementById('retestStatus'),
+                retestIdForm: document.getElementById('retestIdForm'),
+                inputRetestId: document.getElementById('inputRetestId'),
+                btnRetestCancel: document.getElementById('btnRetestCancel'),
+                btnRetestSignIn: document.getElementById('btnRetestSignIn'),
+                btnRetestSkip: document.getElementById('btnRetestSkip'),
+                retestSignInRow: document.getElementById('retestSignInRow'),
                 stepBar: document.getElementById('stepBar'),
                 stepNav: document.getElementById('stepNav'),
                 saveRow: document.getElementById('saveRow'),
@@ -1565,7 +1604,7 @@
             // Lets the label layout be checked without a printer (window.PAT_LABEL_PREVIEW(record, size) → data URL)
             window.PAT_LABEL_PREVIEW = (rec, size) => rec.status === 'FAIL' ? null : drawLabel(rec, size).toDataURL('image/png');
             // Test hook: pure helpers and the open item, for the headless tests
-            window.PAT_INTERNALS = { labelQrText, QR_EC, labelQr: (rec, box) => { const q = labelQr(rec, box); return { ec: q.ec, n: q.n, dots: q.dots }; }, recordToRow, get GSHEET_HEADER() { return GSHEET_HEADER; }, fuseHint, initialsOf, itemOutcome, retestDateFrom, earthLimitFor, STEPS, item: () => state.item ? JSON.parse(JSON.stringify(state.item)) : null };
+            window.PAT_INTERNALS = { handleScannedText, decodeQr, labelQrText, QR_EC, labelQr: (rec, box) => { const q = labelQr(rec, box); return { ec: q.ec, n: q.n, dots: q.dots }; }, recordToRow, get GSHEET_HEADER() { return GSHEET_HEADER; }, fuseHint, initialsOf, itemOutcome, retestDateFrom, earthLimitFor, STEPS, item: () => state.item ? JSON.parse(JSON.stringify(state.item)) : null };
 
             /** The result as currently shown on the check screen, shaped like a saved record (for the label preview) */
             function draftRecordFromForm() {
@@ -1722,6 +1761,7 @@
                 // No item or picture (camera or upload) until who's testing, the serial and calibration date are set
                 const locked = !testerIsSet();
                 dom.btnStartItem.disabled = locked;
+                dom.btnRetestItem.disabled = locked;
                 dom.btnCaptureFrame.disabled = locked;
                 dom.filePhotoInput.disabled = locked;
                 dom.filePhotoInput.parentElement.classList.toggle('opacity-40', locked);
@@ -2982,6 +3022,198 @@ Also rate how sure you are of each item: "high" (clearly readable), "medium" (re
                 goToStep('about');
             }
 
+            /* ---- Retest: scan the label (or type the PAT ID) → new item filled in from the last result ---- */
+
+            const retest = { open: false, stream: null, timer: null, busy: false, pendingId: '', detector: null };
+            const JSQR_URL = 'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js';
+
+            /** Our label QR is "PAT ID|DDMMYY|DDMMYY" (retest may be empty): returns the PAT ID, or '' */
+            function patIdFromQr(text) {
+                const m = String(text || '').trim().match(/^([^|\s][^|]{0,39})\|\d{6}\|(\d{6})?$/);
+                return m ? m[1].trim() : '';
+            }
+
+            function loadJsQr() {
+                if (window.jsQR) return Promise.resolve(window.jsQR);
+                if (!loadJsQr.p) loadJsQr.p = new Promise((resolve, reject) => {
+                    const sc = document.createElement('script');
+                    sc.src = JSQR_URL;
+                    sc.onload = () => window.jsQR ? resolve(window.jsQR) : reject(new Error('jsQR missing'));
+                    sc.onerror = () => { loadJsQr.p = null; reject(new Error('QR reader did not load (no signal?)')); };
+                    document.head.appendChild(sc);
+                });
+                return loadJsQr.p;
+            }
+
+            /**
+             * Reads a QR code from a video, image or canvas: the browser's own detector where there is one
+             * (Android Chrome), else jsQR (loaded on first use). Returns the text, or '' if none found.
+             */
+            async function decodeQr(source, { forceJs = false } = {}) {
+                if (!forceJs && 'BarcodeDetector' in window) {
+                    try {
+                        if (!retest.detector) {
+                            const formats = await BarcodeDetector.getSupportedFormats();
+                            retest.detector = formats.includes('qr_code') ? new BarcodeDetector({ formats: ['qr_code'] }) : false;
+                        }
+                        if (retest.detector) {
+                            const codes = await retest.detector.detect(source);
+                            return codes && codes[0] ? codes[0].rawValue : '';
+                        }
+                    } catch (e) { retest.detector = false; }
+                }
+                const jsQR = await loadJsQr();
+                const w = source.videoWidth || source.naturalWidth || source.width, h = source.videoHeight || source.naturalHeight || source.height;
+                if (!w || !h) return '';
+                const scale = Math.min(1, 800 / Math.max(w, h));
+                const c = document.createElement('canvas');
+                c.width = Math.round(w * scale); c.height = Math.round(h * scale);
+                const ctx = c.getContext('2d', { willReadFrequently: true });
+                ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);   // transparent label previews read as white
+                ctx.drawImage(source, 0, 0, c.width, c.height);
+                const found = jsQR(ctx.getImageData(0, 0, c.width, c.height).data, c.width, c.height);
+                return found ? found.data : '';
+            }
+
+            function setRetestStatus(text, bad = false) {
+                dom.retestStatus.textContent = text;
+                dom.retestStatus.className = `text-sm font-semibold min-h-[1.25rem] ${bad ? 'text-amber-300' : 'text-slate-300'}`;
+            }
+
+            /** RETEST ITEM: opens the scanner (camera asked for now, not before) */
+            function openRetest() {
+                if (!testerIsSet()) { openTesterSetup(() => showToast('Saved — now tap Retest again.', 'success')); return; }
+                if (retest.open || state.item) return;
+                retest.open = true;
+                retest.pendingId = '';
+                dom.inputRetestId.value = '';
+                dom.retestSignInRow.classList.add('hidden');
+                setRetestStatus('Point the camera at the QR code on the label.');
+                dom.retestModal.classList.remove('hidden');
+                pushStepHistory();   // becomes the item's first history entry if a result is found
+                startRetestCamera();
+            }
+
+            async function startRetestCamera() {
+                if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { setRetestStatus('No camera on this browser — type the PAT ID.', true); return; }
+                try {
+                    const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+                    if (!retest.open) { stream.getTracks().forEach(t => t.stop()); return; }
+                    retest.stream = stream;
+                    dom.retestVideo.srcObject = stream;
+                    retest.timer = setInterval(scanRetestFrame, 300);
+                } catch (e) {
+                    console.warn('Retest camera unavailable:', e);
+                    setRetestStatus('Camera blocked — type the PAT ID instead.', true);
+                }
+            }
+
+            function stopRetestCamera() {
+                clearInterval(retest.timer);
+                retest.timer = null;
+                if (retest.stream) retest.stream.getTracks().forEach(t => t.stop());
+                retest.stream = null;
+                dom.retestVideo.srcObject = null;
+            }
+
+            async function scanRetestFrame() {
+                if (!retest.open || retest.busy || dom.retestVideo.readyState < 2) return;
+                retest.busy = true;
+                try {
+                    const text = await decodeQr(dom.retestVideo);
+                    if (text && retest.open) await handleScannedText(text);
+                } catch (e) {
+                    setRetestStatus(e.message || 'Could not read the QR — type the PAT ID.', true);
+                } finally {
+                    retest.busy = false;
+                }
+            }
+
+            /** keepHistory: the item takes over the scanner's history entry, or Android back already removed it */
+            function closeRetest(keepHistory = false) {
+                if (!retest.open) return;
+                retest.open = false;
+                stopRetestCamera();
+                dom.retestModal.classList.add('hidden');
+                if (!keepHistory) dropStepHistory(state.stepHistory);
+            }
+
+            async function handleScannedText(text) {
+                const id = patIdFromQr(text);
+                if (!id) { setRetestStatus('Not a PAT Snap label — try again, or type the PAT ID.', true); return; }
+                await findAndRetest(id);
+            }
+
+            /** Newest result for a PAT ID on this phone (case doesn't matter) */
+            function latestLocalRecord(id) {
+                const key = id.toLowerCase();
+                return state.records.filter(r => String(r.assetId || '').toLowerCase() === key)
+                    .sort((a, b) => String(b.timestamp).localeCompare(String(a.timestamp)))[0] || null;
+            }
+
+            /** Newest result for a PAT ID in the Google Sheet (needs a sign-in; null if none / not connected) */
+            async function latestSheetRecord(id) {
+                const c = gsync.cfg;
+                if (!c.spreadsheetId || c.layout !== GSHEET_LAYOUT) return null;
+                const read = await gjson(`https://sheets.googleapis.com/v4/spreadsheets/${c.spreadsheetId}/values/${GSHEET_TAB}!A2:${GSHEET_LAST_COL}?valueRenderOption=UNFORMATTED_VALUE`);
+                const key = id.toLowerCase();
+                const row = (read.values || []).filter(r => asText(r[GCOL['PAT ID']]).toLowerCase() === key)
+                    .sort((a, b) => asText(b[GCOL['Timestamp']]).localeCompare(asText(a[GCOL['Timestamp']])))[0];
+                return row ? rowToFields(row) : null;
+            }
+
+            /** Phone first, then the Google Sheet (if connected and signed in; else offers a sign-in tap) */
+            async function findAndRetest(id, interactive = false) {
+                if (!retest.open) return;
+                let prev = latestLocalRecord(id);
+                if (!prev && gsync.clientId && gsync.cfg.spreadsheetId && navigator.onLine) {
+                    try {
+                        setRetestStatus(`Looking for ${id} in the Google Sheet…`);
+                        await getGoogleToken(interactive);
+                        prev = await latestSheetRecord(id);
+                    } catch (e) {
+                        if (e.message === 'signin') {
+                            retest.pendingId = id;
+                            dom.retestSignInRow.classList.remove('hidden');
+                            setRetestStatus(`${id} isn't on this phone. Sign in to search the Google Sheet, or carry on without.`, true);
+                            return;
+                        }
+                        console.warn('Sheet lookup failed:', e);
+                    }
+                }
+                if (!retest.open) return;
+                closeRetest(true);
+                startRetestItem(id, prev);
+            }
+
+            /** New item with the same PAT ID, filled in from the last result; the checks start blank */
+            function startRetestItem(id, prev) {
+                startNewItem();
+                const it = state.item;
+                if (!it) return;
+                dom.verifyModalTitle.textContent = `Retest ${prev && prev.assetId ? prev.assetId : id}`;
+                dom.inputAssetId.value = prev && prev.assetId ? prev.assetId : id;
+                if (!prev) {
+                    syncItemFromForm();
+                    refreshRequired();
+                    showToast(`No earlier result for ${id} — fill in the details.`, 'info');
+                    return;
+                }
+                dom.inputAssetTag.value = prev.assetTag || '';
+                dom.inputAppliance.value = prev.appliance || '';
+                dom.inputLocation.value = prev.location || dom.inputLocation.value;
+                setRatedVoltage(prev.ratedVoltage ?? DEFAULT_RATED_VOLTAGE);
+                dom.inputRating.value = prev.rating || '';
+                setRatingUnit(prev.ratingUnit || 'W');
+                if (prev.retestMonths) dom.inputRetestMonths.value = String(prev.retestMonths);
+                dom.inputCableCsa.value = prev.cableCsa || '';
+                dom.inputCableLength.value = prev.cableLength || '';
+                setModalTestTypeUI(prev.testType || '');
+                syncItemFromForm();
+                if (it.testType) advanceTo('visual');
+                else refreshRequired();
+            }
+
             /** Shows the check screen; pushes the item's first history entry when it has none yet */
             function openItemModal() {
                 if (state.stepHistory === 0) pushStepHistory();
@@ -3866,6 +4098,7 @@ Also rate how sure you are of each item: "high" (clearly readable), "medium" (re
                 // Swipe-back / hardware back while doing an item = back a step (discard on step 1)
                 window.addEventListener('popstate', () => {
                     if (state.skipPop > 0) { state.skipPop--; return; }
+                    if (retest.open) { state.stepHistory--; closeRetest(true); return; }   // back closes the scanner
                     if (state.capturingForItem && state.captureHistory) {
                         // Back while photographing: return to step 4 with nothing changed
                         state.stepHistory--;
@@ -3970,6 +4203,20 @@ Also rate how sure you are of each item: "high" (clearly readable), "medium" (re
                     if (state.item && !dom.verifyModal.classList.contains('hidden')) dom.inputAppliance.focus();
                 });
                 dom.btnStepNext.addEventListener('click', nextStep);
+                dom.btnRetestItem.addEventListener('click', openRetest);
+                dom.btnRetestCancel.addEventListener('click', () => closeRetest());
+                dom.retestIdForm.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const id = dom.inputRetestId.value.trim();
+                    if (!id) { dom.inputRetestId.focus(); return; }
+                    findAndRetest(id, true);
+                });
+                dom.btnRetestSignIn.addEventListener('click', () => { if (retest.pendingId) findAndRetest(retest.pendingId, true); });
+                dom.btnRetestSkip.addEventListener('click', () => {
+                    if (!retest.pendingId) return;
+                    closeRetest(true);
+                    startRetestItem(retest.pendingId, null);
+                });
                 dom.btnStepBack.addEventListener('click', () => prevStep(false));
                 dom.btnRatingW.addEventListener('click', () => setRatingUnit('W'));
                 dom.btnRatingA.addEventListener('click', () => setRatingUnit('A'));
