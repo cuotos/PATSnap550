@@ -1401,45 +1401,43 @@
             }
 
             /**
-             * The label QR: short plain text a phone camera shows as-is, kept small so its squares stay
-             * 3 dots wide on both label sizes. e.g.
-             *   PASS DP-012 IEC Power Lead / T:03/12/2026 R:03/12/2027 / Lead 230V 10A /
-             *   Visual+Fuse 3A OK / E 0.03 (max 0.14) I >100 @500V / Pol OK / Dan Potepa S1234567
+             * The label QR (Dan): just PAT ID | tested | retest, dates as DDMMYY, e.g. "DP-012|031226|031227"
+             * (retest left empty if none). Everything else is in the app and the Sheet, found by PAT ID; the
+             * sticker is on the item and only passes get labels. Short enough for the highest error correction.
              */
             function labelQrText(rec) {
-                const bare = (v) => String(v || '').replace(/\s*(MΩ|Ω)\s*$/, '').trim();
-                const done = (v) => v && v !== 'N/A' && !/^not tested$/i.test(v);
-                const steps = [rec.plugOk, rec.cableOk, rec.casingOk, rec.fuseOk];
-                const fuse = rec.fuseRating === 'N/A' ? 'N/A' : `${rec.fuseRating}A`;
-                const visual = 'plugOk' in rec
-                    ? (steps.every(v => v === 'PASS') ? `Visual+Fuse ${fuse} OK` : '')
-                    : (rec.visualCheck ? `Visual ${rec.visualCheck}` : '');
-                const limit = recordEarthLimit(rec);
-                const earth = classHasEarth(rec.testType) && done(rec.earth) ? `E ${bare(rec.earth)}${limit ? ` (max ${limit})` : ''}` : '';
-                const ins = done(rec.insulation) ? `I ${bare(rec.insulation)}${done(rec.voltage) ? ' @' + rec.voltage : ''}` : '';
-                const lines = [
-                    [rec.status, rec.assetId, rec.appliance ? String(rec.appliance).slice(0, 24) : ''].filter(Boolean).join(' '),
-                    rec.assetTag ? `Tag ${String(rec.assetTag).slice(0, 20)}` : '',
-                    [rec.formattedDate ? `T:${rec.formattedDate}` : '', rec.retestDate ? `R:${rec.retestDate}` : ''].filter(Boolean).join(' '),
-                    [rec.testType, rec.ratedVoltage ? `${rec.ratedVoltage}V` : '', rec.rating ? `${rec.rating}${rec.ratingUnit || ''}` : ''].filter(Boolean).join(' '),
-                    visual,
-                    [earth, ins].filter(Boolean).join(' '),
-                    rec.testType === 'Lead' && done(rec.polarity) ? `Pol ${rec.polarity === 'PASS' ? 'OK' : rec.polarity}` : '',
-                    [rec.testedBy, rec.testerSerial].filter(Boolean).join(' ')
-                ];
-                return lines.filter(Boolean).join('\n');
+                const ddmmyy = d => { const m = String(d || '').match(/^(\d{2})\/(\d{2})\/\d{2}(\d{2})$/); return m ? m[1] + m[2] + m[3] : ''; };
+                return [String(rec.assetId || '').replace(/\|/g, '/'), ddmmyy(rec.formattedDate), ddmmyy(rec.retestDate)].join('|');
+            }
+
+            // Highest error correction (survives ~30% damage): the short QR text keeps the squares 4–5 dots wide
+            const QR_EC = 'H';
+
+            /**
+             * Builds the label QR for a `box`-dot square at QR_EC, falling back to low only if that would give
+             * bigger squares below 3 dots (a very long PAT ID) — bigger squares scan better on the M120 than
+             * extra error correction. Returns { qr, ec, n (squares), dots (per square) }.
+             */
+            function labelQr(rec, box) {
+                window.qrcode.stringToBytes = window.qrcode.stringToBytesFuncs['UTF-8'];
+                const make = ec => {
+                    const qr = window.qrcode(0, ec);
+                    qr.addData(labelQrText(rec), 'Byte');
+                    qr.make();
+                    const n = qr.getModuleCount();
+                    return { qr, ec, n, dots: Math.max(1, Math.floor(box / n)) };
+                };
+                const m = make(QR_EC);
+                if (m.dots >= 3) return m;
+                const l = make('L');
+                return l.dots > m.dots ? l : m;
             }
 
             /** Draws the record's QR code with its top-left at (qx, qy), sized to fit `box` dots. Returns its size (0 if none). */
             function drawLabelQr(x, rec, qx, qy, box) {
                 if (typeof window.qrcode !== 'function') return 0; // library didn't load (offline): text-only label
                 try {
-                    window.qrcode.stringToBytes = window.qrcode.stringToBytesFuncs['UTF-8'];
-                    const qr = window.qrcode(0, 'L');
-                    qr.addData(labelQrText(rec), 'Byte');
-                    qr.make();
-                    const n = qr.getModuleCount();
-                    const m = Math.max(1, Math.floor(box / n)); // whole dots per module keeps it crisp
+                    const { qr, n, dots: m } = labelQr(rec, box); // whole dots per module keeps it crisp
                     for (let r = 0; r < n; r++) {
                         for (let col = 0; col < n; col++) {
                             if (qr.isDark(r, col)) x.fillRect(qx + col * m, qy + r * m, m, m);
@@ -1567,7 +1565,7 @@
             // Lets the label layout be checked without a printer (window.PAT_LABEL_PREVIEW(record, size) → data URL)
             window.PAT_LABEL_PREVIEW = (rec, size) => rec.status === 'FAIL' ? null : drawLabel(rec, size).toDataURL('image/png');
             // Test hook: pure helpers and the open item, for the headless tests
-            window.PAT_INTERNALS = { labelQrText, recordToRow, get GSHEET_HEADER() { return GSHEET_HEADER; }, fuseHint, initialsOf, itemOutcome, retestDateFrom, earthLimitFor, STEPS, item: () => state.item ? JSON.parse(JSON.stringify(state.item)) : null };
+            window.PAT_INTERNALS = { labelQrText, QR_EC, labelQr: (rec, box) => { const q = labelQr(rec, box); return { ec: q.ec, n: q.n, dots: q.dots }; }, recordToRow, get GSHEET_HEADER() { return GSHEET_HEADER; }, fuseHint, initialsOf, itemOutcome, retestDateFrom, earthLimitFor, STEPS, item: () => state.item ? JSON.parse(JSON.stringify(state.item)) : null };
 
             /** The result as currently shown on the check screen, shaped like a saved record (for the label preview) */
             function draftRecordFromForm() {
@@ -3553,7 +3551,7 @@ Also rate how sure you are of each item: "high" (clearly readable), "medium" (re
 
             /** Opens a saved result on step 1, pre-filled, with the step names as tabs. Saving updates it in place. */
             function openRecordForEdit(rec) {
-                const legacy = !('plugOk' in rec);   // saved before the step-by-step flow
+                const legacy = !rec.plugOk;   // saved before the step-by-step flow (every new result answers Plug)
                 const failed = rec.failedStep || '';
                 const testResult = legacy ? rec.status
                     : classVisualOnly(rec.testType) ? ''
@@ -3619,7 +3617,7 @@ Also rate how sure you are of each item: "high" (clearly readable), "medium" (re
 
             /** The step-by-step answers for a log card ('' for results saved before the step flow) */
             function recordStepsHtml(rec) {
-                if (!('plugOk' in rec)) return '';
+                if (!rec.plugOk) return '';
                 const mark = (label, v) => `<span class="${v === 'FAIL' ? 'text-red-400' : v === 'PASS' ? 'text-emerald-400' : 'text-slate-500'}">${label} ${stepMark(v)}</span>`;
                 const rated = [rec.ratedVoltage ? `${escapeHtml(rec.ratedVoltage)} V` : '', rec.rating ? `${escapeHtml(rec.rating)} ${escapeHtml(rec.ratingUnit || '')}` : ''].filter(Boolean).join(' · ');
                 const fuse = rec.fuseRating ? `Fuse ${escapeHtml(rec.fuseRating === 'N/A' ? 'N/A' : rec.fuseRating + ' A')}` : 'Fuse';
@@ -3714,7 +3712,7 @@ Also rate how sure you are of each item: "high" (clearly readable), "medium" (re
 
                             <!-- Record Card Footer Actions -->
                             <div class="flex items-center justify-between pt-1 border-t border-slate-800/80 text-xs">
-                                <span class="text-slate-400">${'plugOk' in rec ? '' : `Visual Check: <strong class="${rec.visualCheck === 'PASS' ? 'text-emerald-400' : 'text-red-400'}">${escapeHtml(rec.visualCheck)}</strong>`}</span>
+                                <span class="text-slate-400">${rec.plugOk ? '' : `Visual Check: <strong class="${rec.visualCheck === 'PASS' ? 'text-emerald-400' : 'text-red-400'}">${escapeHtml(rec.visualCheck)}</strong>`}</span>
                                 <div class="flex items-center gap-2">
                                     ${rec.photo ? `<button type="button" data-action="view-photo" data-id="${rec.id}" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-yellow-400 font-semibold transition">View LCD Photo</button>` : ''}
                                     <button type="button" data-action="edit-rec" data-id="${rec.id}" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-semibold transition">Edit</button>
@@ -4114,26 +4112,63 @@ Also rate how sure you are of each item: "high" (clearly readable), "medium" (re
             const GSYNC_SCOPE = 'https://www.googleapis.com/auth/drive.file';
             const GSHEET_NAME = 'PAT Snap 550 Register';
             const GSHEET_TAB = 'Register';
-            const GSHEET_HEADER = ['Record ID', 'Date', 'Time', 'PAT ID', 'Appliance', 'Location', 'Class', 'Visual', 'Earth (Ω)', 'Insulation (MΩ)', 'Voltage', 'Polarity', 'Result', 'Notes', 'Tested By', 'Instrument Serial', 'Photo', 'Timestamp', 'Updated',
-                'Cable Size (mm²)', 'Cable Length (m)', 'Earth Limit (Ω)', 'Calibrated Until', 'Retest (months)', 'Retest Due',
-                'Asset Tag'];
-            const GSHEET_LAST_COL = 'Z';
-            const GSHEET_HEADER_VERSION = 3; // bump when columns are added: rewrites row 1 of an existing Sheet
-            // Record fields for columns B–P (in order); these are compared to spot edits made in the Sheet
-            const GSHEET_FIELDS = ['formattedDate', 'formattedTime', 'assetId', 'appliance', 'location', 'testType', 'visualCheck', 'earth', 'insulation', 'voltage', 'polarity', 'status', 'notes', 'testedBy', 'testerSerial'];
-            // Columns T–Z (added later, after Updated, so older Sheets keep their layout). `key` null = worked out, never read back.
+            /*
+             * Sheet columns, in the paper record's order with the technical ones last. Each column writes `out(r)`
+             * and, unless it's worked out, reads back with `read(cell)` → the record fields it sets (edits made
+             * in the Sheet). Add new columns at the END and bump GSHEET_HEADER_VERSION (row 1 is rewritten);
+             * reordering needs a new GSHEET_LAYOUT (the old Sheet is set aside and a fresh one made).
+             */
             const csaKey = v => { const n = parseFloat(String(v).replace(',', '.')); return Object.keys(LEAD_LIMIT_TABLE).find(k => parseFloat(k) === n) || String(v || ''); };
             const isoFromUk = v => { const m = String(v || '').match(/^(\d{2})\/(\d{2})\/(\d{4})$/); return m ? `${m[3]}-${m[2]}-${m[1]}` : String(v || ''); };
-            const GSHEET_EXTRA = [
-                { key: 'cableCsa', out: r => r.cableCsa || '', in: v => v === '' ? '' : csaKey(v) },
-                { key: 'cableLength', out: r => r.cableLength || '', in: v => String(v) },
-                { key: null, out: r => recordEarthLimit(r) },
-                { key: 'testerCalDue', out: r => ukDate(r.testerCalDue), in: v => isoFromUk(v) },
-                { key: 'retestMonths', out: r => r.retestMonths ? String(r.retestMonths) : '', in: v => v === '' ? '' : (parseInt(v, 10) || '') },
-                { key: 'retestDate', out: r => r.retestDate || '', in: v => String(v) },
-                { key: 'assetTag', out: r => r.assetTag || '', in: v => String(v) }   // Z, added with the PAT ID / Asset tag split
+            const asText = v => String(v ?? '');
+            const gcol = (h, key, out, parse = asText) => ({ h, key, out: out || (r => r[key] ?? ''), read: key ? v => ({ [key]: parse(v) }) : null });
+            const GSHEET_COLUMNS = [
+                gcol('PAT ID', 'assetId'),
+                gcol('Asset Tag', 'assetTag'),
+                gcol('Description', 'appliance'),
+                gcol('Location', 'location'),
+                gcol('Voltage', 'ratedVoltage'),
+                { h: 'Watts or Amps', out: r => r.rating ? `${r.rating} ${r.ratingUnit || 'W'}` : '',
+                  read: v => {
+                      const t = asText(v).trim(), m = t.match(/^([\d.,]+)\s*([WA])?$/i);
+                      return !t ? { rating: '', ratingUnit: '' } : m ? { rating: m[1], ratingUnit: (m[2] || 'W').toUpperCase() } : { rating: t, ratingUnit: 'W' };
+                  } },
+                gcol('Class', 'testType'),
+                gcol('Plug', 'plugOk'),
+                gcol('Cable', 'cableOk'),
+                gcol('Casing', 'casingOk'),
+                gcol('Visual', 'visualCheck'),
+                gcol('Fuse (A)', 'fuseRating'),
+                gcol('Correct Fuse', 'fuseOk'),
+                gcol('Earth (Ω)', 'earth'),
+                gcol('Earth Limit (Ω)', null, r => recordEarthLimit(r)),
+                gcol('Cable Size (mm²)', 'cableCsa', null, v => v === '' ? '' : csaKey(v)),
+                gcol('Cable Length (m)', 'cableLength'),
+                gcol('Insulation (MΩ)', 'insulation'),
+                gcol('Test Voltage', 'voltage'),
+                gcol('Polarity', 'polarity'),
+                gcol('Comments', 'notes'),
+                gcol('OK to Use', 'status'),
+                gcol('Failed Step', 'failedStep'),
+                gcol('Tested By', 'testedBy'),
+                gcol('Instrument Serial', 'testerSerial'),
+                gcol('Calibrated Until', 'testerCalDue', r => ukDate(r.testerCalDue), isoFromUk),
+                gcol('Date', 'formattedDate'),
+                gcol('Time', 'formattedTime'),
+                gcol('Retest (months)', 'retestMonths', r => r.retestMonths ? String(r.retestMonths) : '', v => v === '' ? '' : (parseInt(v, 10) || '')),
+                gcol('Retest Due', null, r => r.retestDate || ''),
+                gcol('Method', 'testMethod'),
+                gcol('Photo', null, r => photoUrl(r.photoFileId)),
+                gcol('Record ID', null, r => r.id),
+                gcol('Timestamp', null, r => r.timestamp || ''),
+                gcol('Updated', null, r => r.updatedAt || r.timestamp || '')
             ];
-            const GSHEET_EXTRA_START = 19; // column T
+            const GSHEET_HEADER = GSHEET_COLUMNS.map(c => c.h);
+            const GCOL = Object.fromEntries(GSHEET_HEADER.map((h, i) => [h, i]));
+            const colLetter = n => { let s = ''; for (n++; n > 0; n = Math.floor((n - 1) / 26)) s = String.fromCharCode(65 + (n - 1) % 26) + s; return s; };
+            const GSHEET_LAST_COL = colLetter(GSHEET_HEADER.length - 1);
+            const GSHEET_HEADER_VERSION = 1; // within this layout: bump when columns are added on the end
+            const GSHEET_LAYOUT = 2;         // 2 = PAT ID first (Dec 2026). Layout 1 had Record ID first.
 
             const gsync = { clientId: '', cfg: {}, token: null, deleted: [], lastSync: '', busy: false, again: false, timer: null, tokenClient: null, error: '' };
 
@@ -4244,14 +4279,46 @@ Also rate how sure you are of each item: "high" (clearly readable), "medium" (re
                 return res.id;
             }
 
-            /** Finds (another phone may have made them) or creates the folder, photos folder and Sheet */
+            /** The Sheet's id if it still exists and isn't in the bin, else '' */
+            async function liveSheetId(id) {
+                if (!id) return '';
+                try {
+                    const f = await gjson(`https://www.googleapis.com/drive/v3/files/${id}?fields=id,trashed`);
+                    return f.trashed ? '' : id;
+                } catch (e) {
+                    if (e.status === 404) return '';
+                    throw e;
+                }
+            }
+
+            /** First cell of row 1: tells the layouts apart ('Record ID' = layout 1, 'PAT ID' = layout 2) */
+            async function sheetFirstHeading(spreadsheetId) {
+                const res = await gjson(`https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}/values/${GSHEET_TAB}!A1:A1?valueRenderOption=UNFORMATTED_VALUE`).catch(() => ({}));
+                return res.values && res.values[0] ? String(res.values[0][0] || '') : '';
+            }
+
+            /**
+             * Finds (another phone may have made them) or creates the folder, photos folder and Sheet.
+             * A Sheet deleted in Drive is replaced. A Sheet in an older column layout is never read with the
+             * new one (every row would look edited): it's renamed "… (old layout)", left as it is, and a fresh
+             * Sheet gets every result from the phone.
+             */
             async function ensureSheet() {
-                if (gsync.cfg.spreadsheetId && gsync.cfg.sheetGid !== undefined && gsync.cfg.photosFolderId) return;
+                const c = gsync.cfg;
+                if (c.spreadsheetId && !(await liveSheetId(c.spreadsheetId))) c.spreadsheetId = '';
+                if (c.spreadsheetId && c.sheetGid !== undefined && c.photosFolderId && c.layout === GSHEET_LAYOUT) return;
                 const FOLDER = 'application/vnd.google-apps.folder';
                 const SHEET = 'application/vnd.google-apps.spreadsheet';
                 const folderId = await driveFind('PAT Snap 550', FOLDER) || await driveCreate('PAT Snap 550', FOLDER);
                 const photosFolderId = await driveFind('Photos', FOLDER, folderId) || await driveCreate('Photos', FOLDER, folderId);
-                let spreadsheetId = await driveFind(GSHEET_NAME, SHEET);
+                // The one this phone used, else one another phone made; set aside any in an older layout
+                let spreadsheetId = c.spreadsheetId || await driveFind(GSHEET_NAME, SHEET);
+                for (let tries = 0; spreadsheetId && tries < 5; tries++) {
+                    const first = await sheetFirstHeading(spreadsheetId);
+                    if (!first || first === GSHEET_HEADER[0]) break;
+                    await gjson(`https://www.googleapis.com/drive/v3/files/${spreadsheetId}?fields=id`, 'PATCH', { name: `${GSHEET_NAME} (old layout)` });
+                    spreadsheetId = await driveFind(GSHEET_NAME, SHEET);
+                }
                 const isNew = !spreadsheetId;
                 if (isNew) spreadsheetId = await driveCreate(GSHEET_NAME, SHEET, folderId);
                 const meta = await gjson(`https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}?fields=sheets.properties(sheetId,title)`);
@@ -4262,9 +4329,8 @@ Also rate how sure you are of each item: "high" (clearly readable), "medium" (re
                         { updateSheetProperties: { properties: { sheetId: sheetGid, title: GSHEET_TAB, gridProperties: { frozenRowCount: 1 } }, fields: 'title,gridProperties.frozenRowCount' } },
                         { repeatCell: { range: { sheetId: sheetGid, startRowIndex: 0, endRowIndex: 1 }, cell: { userEnteredFormat: { textFormat: { bold: true } } }, fields: 'userEnteredFormat.textFormat.bold' } }
                     ] });
-                    await gjson(`https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}/values/${GSHEET_TAB}!A1:${GSHEET_LAST_COL}1?valueInputOption=RAW`, 'PUT', { values: [GSHEET_HEADER] });
                 }
-                gsync.cfg = { spreadsheetId, sheetGid, folderId, photosFolderId }; // runSync writes the header row (headerVersion)
+                gsync.cfg = { spreadsheetId, sheetGid, folderId, photosFolderId, layout: GSHEET_LAYOUT }; // runSync writes the header row (headerVersion)
                 gsyncSave();
             }
 
@@ -4272,19 +4338,14 @@ Also rate how sure you are of each item: "high" (clearly readable), "medium" (re
             const photoIdFromUrl = url => { const m = String(url || '').match(/\/d\/([^/?]+)/); return m ? m[1] : ''; };
 
             function recordToRow(r) {
-                return [r.id, ...GSHEET_FIELDS.map(f => r[f] == null ? '' : String(r[f])), photoUrl(r.photoFileId), r.timestamp || '', r.updatedAt || r.timestamp || '',
-                    ...GSHEET_EXTRA.map(c => String(c.out(r) ?? ''))];
+                return GSHEET_COLUMNS.map(c => asText(c.out(r)));
             }
+            /** Record fields from a Sheet row (only the columns that are read back) */
             function rowToFields(row) {
-                const out = {};
-                GSHEET_FIELDS.forEach((f, i) => { out[f] = row[i + 1] == null ? '' : String(row[i + 1]); });
-                GSHEET_EXTRA.forEach((c, i) => { if (c.key) out[c.key] = c.in(row[GSHEET_EXTRA_START + i] == null ? '' : row[GSHEET_EXTRA_START + i]); });
-                return out;
+                return Object.assign({}, ...GSHEET_COLUMNS.map((c, i) => c.read ? c.read(row[i] == null ? '' : row[i]) : {}));
             }
             function rowDiffers(row, r) {
-                const cell = i => String(row[i] == null ? '' : row[i]);
-                return GSHEET_FIELDS.some((f, i) => cell(i + 1) !== String(r[f] == null ? '' : r[f]))
-                    || GSHEET_EXTRA.some((c, i) => c.key && String(c.in(cell(GSHEET_EXTRA_START + i))) !== String(r[c.key] ?? ''));
+                return Object.entries(rowToFields(row)).some(([k, v]) => asText(v) !== asText(r[k]));
             }
 
             async function uploadPhoto(r) {
@@ -4321,7 +4382,7 @@ Also rate how sure you are of each item: "high" (clearly readable), "medium" (re
                 }
 
                 // 2. Read the Sheet
-                // Older Sheets: add the newer column headings (T onwards) to row 1
+                // New Sheet, or columns added on the end since: (re)write row 1
                 if (gsync.cfg.headerVersion !== GSHEET_HEADER_VERSION) {
                     await gjson(`${base}/values/${GSHEET_TAB}!A1:${GSHEET_LAST_COL}1?valueInputOption=RAW`, 'PUT', { values: [GSHEET_HEADER] });
                     gsync.cfg.headerVersion = GSHEET_HEADER_VERSION;
@@ -4331,7 +4392,8 @@ Also rate how sure you are of each item: "high" (clearly readable), "medium" (re
                 const read = await gjson(`${base}/values/${GSHEET_TAB}!A2:${GSHEET_LAST_COL}?valueRenderOption=UNFORMATTED_VALUE`);
                 const rows = read.values || [];
                 const byId = new Map();
-                rows.forEach((row, i) => { if (row[0]) byId.set(String(row[0]), { row, rowNum: i + 2 }); });
+                const ID = GCOL['Record ID'];
+                rows.forEach((row, i) => { if (row[ID]) byId.set(String(row[ID]), { row, rowNum: i + 2 }); });
 
                 const updates = [], appends = [], pushed = [];
                 const deletedIds = new Set(gsync.deleted.map(d => d.id));
@@ -4352,7 +4414,7 @@ Also rate how sure you are of each item: "high" (clearly readable), "medium" (re
                         if (r.retestMonths) r.retestDate = retestDateFrom(r.formattedDate, r.retestMonths);
                         // Worked-out cells (earth limit, retest due) follow the edited values
                         const fresh = recordToRow(r);
-                        if (fresh.some((v, i) => i >= GSHEET_EXTRA_START && String(hit.row[i] ?? '') !== v)) {
+                        if (fresh.some((v, i) => asText(hit.row[i]) !== v)) {
                             updates.push({ range: `${GSHEET_TAB}!A${hit.rowNum}:${GSHEET_LAST_COL}${hit.rowNum}`, values: [fresh] });
                         }
                         pulled++;
@@ -4363,14 +4425,17 @@ Also rate how sure you are of each item: "high" (clearly readable), "medium" (re
                 // 4. Rows not on this phone (another phone, or added before this phone was set up)
                 for (const [id, { row }] of byId) {
                     if (deletedIds.has(id)) continue;
-                    const stamp = String(row[18] || row[17] || new Date().toISOString());
-                    state.records.push({ id, ...rowToFields(row), timestamp: String(row[17] || stamp), updatedAt: stamp, syncedAt: stamp, photoFileId: photoIdFromUrl(row[16]), photo: '' });
+                    const stamp = String(row[GCOL['Updated']] || row[GCOL['Timestamp']] || new Date().toISOString());
+                    const rec = { id, ...rowToFields(row), timestamp: String(row[GCOL['Timestamp']] || stamp), updatedAt: stamp, syncedAt: stamp, photoFileId: photoIdFromUrl(row[GCOL['Photo']]), photo: '' };
+                    rec.retestDate = rec.retestMonths ? retestDateFrom(rec.formattedDate, rec.retestMonths) : '';
+                    rec.markedNotOk = rec.status === 'FAIL' && !rec.failedStep && !!rec.plugOk;
+                    state.records.push(rec);
                     pulled++;
                 }
 
                 // 5. Write: updates in place, then deletes (bottom up), then appends
                 if (updates.length) await gjson(`${base}/values:batchUpdate`, 'POST', { valueInputOption: 'RAW', data: updates });
-                const delRows = gsync.deleted.map(d => { const hit = rows.findIndex(row => String(row[0]) === d.id); return hit >= 0 ? hit + 2 : 0; }).filter(Boolean).sort((a, b) => b - a);
+                const delRows = gsync.deleted.map(d => { const hit = rows.findIndex(row => String(row[ID]) === d.id); return hit >= 0 ? hit + 2 : 0; }).filter(Boolean).sort((a, b) => b - a);
                 if (delRows.length) {
                     await gjson(`${base}:batchUpdate`, 'POST', { requests: delRows.map(n => ({ deleteDimension: { range: { sheetId: sheetGid, dimension: 'ROWS', startIndex: n - 1, endIndex: n } } })) });
                 }
