@@ -414,8 +414,16 @@
                 <!-- Rated voltage + power/current written on the item -->
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label for="inputRatedVoltage" class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Voltage (V)</label>
-                        <input id="inputRatedVoltage" type="text" inputmode="decimal" placeholder="e.g. 230" class="w-full min-w-0 px-3.5 py-3 rounded-xl bg-slate-950 border border-slate-700 focus:border-yellow-400 focus:outline-none font-mono font-bold text-white text-base">
+                        <label for="selectRatedVoltage" class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Voltage</label>
+                        <select id="selectRatedVoltage" class="w-full min-w-0 px-3 py-3 rounded-xl bg-slate-950 border border-slate-700 focus:border-yellow-400 focus:outline-none font-mono font-bold text-white text-base">
+                            <option value="">-</option>
+                            <option value="230">230V</option>
+                            <option value="115">115V</option>
+                            <option value="415">415V</option>
+                            <option value="other">Other</option>
+                        </select>
+                        <!-- Only for Other: the voltage typed in -->
+                        <input id="inputRatedVoltage" type="text" inputmode="decimal" placeholder="Volts, e.g. 240" class="hidden mt-2 w-full min-w-0 px-3.5 py-3 rounded-xl bg-slate-950 border border-slate-700 focus:border-yellow-400 focus:outline-none font-mono font-bold text-white text-base">
                     </div>
                     <div>
                         <label for="inputRating" class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Watts or Amps</label>
@@ -480,24 +488,29 @@
                 </section>
 
                 <section data-step="fuse" class="hidden flex flex-col gap-4">
-                    <div class="flex items-start justify-between gap-3">
-                        <h3 class="text-lg font-extrabold text-white py-2">Fuse</h3>
-                        <!-- Reference only: which fuse carries what load (no suggestion for this item) -->
-                        <details id="fuseGuide" class="text-right">
-                            <summary class="inline-block cursor-pointer select-none px-3 py-2 rounded-xl border border-slate-600 bg-slate-800 text-sm font-bold text-yellow-300">Fuse table ▾</summary>
-                            <div class="mt-2 p-3 rounded-xl border border-slate-700 bg-slate-900 text-left">
-                                <table class="text-sm text-slate-200">
-                                    <thead class="text-xs uppercase tracking-wider text-slate-400">
-                                        <tr><th class="pr-4 pb-1 text-left">Fuse</th><th class="pr-4 pb-1 text-left">Up to</th><th class="pb-1 text-left">Current</th></tr>
+                    <div>
+                        <!-- Reference only: which fuse suits what load (Dan's table; no suggestion for this item) -->
+                        <details id="fuseGuide">
+                            <summary class="flex items-center justify-between gap-3 cursor-pointer select-none list-none [&::-webkit-details-marker]:hidden">
+                                <h3 class="text-lg font-extrabold text-white">Fuse</h3>
+                                <span class="px-3 py-2 rounded-xl border border-slate-600 bg-slate-800 text-sm font-bold text-yellow-300">Fuse table ▾</span>
+                            </summary>
+                            <div class="mt-3 rounded-xl border border-slate-700 bg-slate-900 overflow-hidden">
+                                <div class="px-3 pt-3 pb-2">
+                                    <p class="text-base font-extrabold text-white">The fuse protects the cable</p>
+                                    <p class="text-xs text-slate-400">Watts ÷ Volts = <b class="text-yellow-300">Amps</b> · std <b class="text-yellow-300">BS1362</b></p>
+                                </div>
+                                <table class="w-full text-[13px] text-slate-200">
+                                    <thead class="bg-slate-950 text-white">
+                                        <tr><th class="px-2 py-2 text-left font-extrabold">Watts / kW</th><th class="px-2 py-2 text-left font-extrabold">Voltage</th><th class="px-2 py-2 text-left font-extrabold">Current</th><th class="px-2 py-2 text-left font-extrabold">Fuse in Plug</th></tr>
                                     </thead>
-                                    <tbody class="font-mono">
-                                        <tr><td class="pr-4 py-1 font-bold text-white">3 A</td><td class="pr-4 py-1">500 W</td><td class="py-1">2.18 A</td></tr>
-                                        <tr><td class="pr-4 py-1 font-bold text-white">5 A</td><td class="pr-4 py-1">1000 W</td><td class="py-1">4.3 A</td></tr>
-                                        <tr><td class="pr-4 py-1 font-bold text-white">10 A</td><td class="pr-4 py-1">2000 W</td><td class="py-1">8.7 A</td></tr>
-                                        <tr><td class="pr-4 py-1 font-bold text-white">13 A</td><td class="pr-4 py-1">3000 W</td><td class="py-1">13 A</td></tr>
+                                    <tbody class="font-mono divide-y divide-slate-800">
+                                        <tr><td class="px-2 py-2">3000 / 3kW</td><td class="px-2 py-2">230V</td><td class="px-2 py-2">13 A</td><td class="px-2 py-2 font-bold text-white">13 A</td></tr>
+                                        <tr><td class="px-2 py-2">2000 / 2kW</td><td class="px-2 py-2">230V</td><td class="px-2 py-2">8.7 A</td><td class="px-2 py-2 font-bold text-white">10 A</td></tr>
+                                        <tr><td class="px-2 py-2">1000 / 1kW</td><td class="px-2 py-2">230V</td><td class="px-2 py-2">4.3 A</td><td class="px-2 py-2 font-bold text-white">5 A</td></tr>
+                                        <tr><td class="px-2 py-2">500 / 0.5kW <span class="text-xs text-slate-400">&amp; below</span></td><td class="px-2 py-2">230V</td><td class="px-2 py-2">2.18 A</td><td class="px-2 py-2 font-bold text-white">3 A</td></tr>
                                     </tbody>
                                 </table>
-                                <p class="mt-2 text-xs text-slate-400">At 230 V. A smaller fuse is fine if the item draws less.</p>
                             </div>
                         </details>
                     </div>
@@ -937,6 +950,7 @@
                 btnStepBack: document.getElementById('btnStepBack'),
                 btnStepNext: document.getElementById('btnStepNext'),
                 inputRatedVoltage: document.getElementById('inputRatedVoltage'),
+                selectRatedVoltage: document.getElementById('selectRatedVoltage'),
                 inputRating: document.getElementById('inputRating'),
                 btnRatingW: document.getElementById('btnRatingW'),
                 btnRatingA: document.getElementById('btnRatingA'),
@@ -2035,7 +2049,7 @@
                 startNewItem();
                 if (!state.item) return;   // tester not set up yet: the setup opened instead
                 dom.inputAppliance.value = data.appliance;
-                dom.inputRatedVoltage.value = '230';
+                setRatedVoltage('230');
                 dom.inputRating.value = data.rating;
                 setRatingUnit(data.unit);
                 setModalTestTypeUI(testType);
@@ -2575,8 +2589,7 @@ Also rate how sure you are of each item: "high" (clearly readable), "medium" (re
                     testType: '', retestMonths: state.retestMonths,
                     plugOk: '', cableOk: '', casingOk: '', fuseRating: '', fuseOk: '',
                     testResult: '', testMethod: '', markedNotOk: false, notes: '',
-                    legacy: false,          // a result saved before the step-by-step flow (no plug/cable/casing answers)
-                    sanityConfirmed: false  // readings that contradict the result were looked at (cleared when they change)
+                    legacy: false           // a result saved before the step-by-step flow (no plug/cable/casing answers)
                 };
             }
 
@@ -2587,11 +2600,32 @@ Also rate how sure you are of each item: "high" (clearly readable), "medium" (re
                 it.assetId = dom.inputAssetId.value.trim();
                 it.appliance = dom.inputAppliance.value.trim();
                 it.location = dom.inputLocation.value.trim();
-                it.ratedVoltage = dom.inputRatedVoltage.value.trim();
+                it.ratedVoltage = getRatedVoltage();
                 it.rating = dom.inputRating.value.trim();
                 it.testType = state.currentDraft.testType || '';
                 it.retestMonths = parseInt(dom.inputRetestMonths.value, 10) || state.retestMonths;
                 it.notes = dom.inputNotes.value.trim();
+            }
+
+            /* Rated voltage: dropdown (- / 230 / 115 / 415 / Other); Other shows a box to type the volts */
+            const RATED_VOLTAGES = ['', '230', '115', '415'];
+            const DEFAULT_RATED_VOLTAGE = '230';
+
+            function getRatedVoltage() {
+                const v = dom.selectRatedVoltage.value;
+                return v === 'other' ? dom.inputRatedVoltage.value.trim() : v;
+            }
+
+            function setRatedVoltage(v) {
+                v = String(v || '').trim().replace(/\s*V$/i, '');
+                const listed = RATED_VOLTAGES.includes(v);
+                dom.selectRatedVoltage.value = listed ? v : 'other';
+                dom.inputRatedVoltage.value = listed ? '' : v;
+                updateRatedVoltageUI();
+            }
+
+            function updateRatedVoltageUI() {
+                dom.inputRatedVoltage.classList.toggle('hidden', dom.selectRatedVoltage.value !== 'other');
             }
 
             function setRatingUnit(unit) {
@@ -2607,7 +2641,7 @@ Also rate how sure you are of each item: "high" (clearly readable), "medium" (re
                 const it = state.item;
                 if (!it) return false;
                 if (it.editingRecordId) return true;
-                return !!(it.appliance || it.ratedVoltage || it.rating || it.testType || it.plugOk || it.cableOk
+                return !!(it.appliance || it.ratedVoltage !== DEFAULT_RATED_VOLTAGE || it.rating || it.testType || it.plugOk || it.cableOk
                     || it.casingOk || it.fuseRating || it.fuseOk || it.testResult || it.notes);
             }
 
@@ -2764,6 +2798,7 @@ Also rate how sure you are of each item: "high" (clearly readable), "medium" (re
                 if (step === 'about') {
                     if (!dom.inputAssetId.value.trim()) add('Asset ID', dom.inputAssetId);
                     if (!dom.inputAppliance.value.trim()) add('Item description', dom.inputAppliance);
+                    if (dom.selectRatedVoltage.value === 'other' && !dom.inputRatedVoltage.value.trim()) add('Voltage', dom.inputRatedVoltage);
                     if (!state.currentDraft.testType) add('Class', rowOf('.testtype-btn'));
                     if (it.editingRecordId) {
                         if (!dom.inputTestedBy.value.trim()) add('Tested by', dom.inputTestedBy);
@@ -2807,6 +2842,9 @@ Also rate how sure you are of each item: "high" (clearly readable), "medium" (re
             }
 
             /** Orange boxes for what's still empty on this step, grey Next / Save, and the "Still needed" line */
+            const NEXT_BTN_NORMAL = 'flex-1 py-3.5 px-5 rounded-xl bg-yellow-400 hover:bg-yellow-300 active:scale-[0.99] text-slate-950 font-extrabold text-base shadow-lg shadow-yellow-400/20 transition disabled:opacity-40 disabled:cursor-not-allowed disabled:shadow-none disabled:hover:bg-yellow-400 disabled:active:scale-100';
+            const NEXT_BTN_ANYWAY = 'flex-1 py-3.5 px-5 rounded-xl bg-red-600 hover:bg-red-500 active:scale-[0.99] text-white font-extrabold text-base shadow-lg shadow-red-600/20 transition disabled:opacity-40 disabled:cursor-not-allowed disabled:shadow-none disabled:hover:bg-red-600 disabled:active:scale-100';
+
             function refreshRequired() {
                 const it = state.item;
                 dom.verifyForm.querySelectorAll('.need-input').forEach(e => e.classList.remove('need-input'));
@@ -2832,6 +2870,10 @@ Also rate how sure you are of each item: "high" (clearly readable), "medium" (re
                     });
                 }
                 dom.btnStepNext.disabled = here.length > 0;
+                // Readings contradict the result: no pop-up (Dan), Next turns red and says "anyway"
+                const mismatch = step === 'test' && findSanityIssues().length > 0;
+                dom.btnStepNext.className = mismatch ? NEXT_BTN_ANYWAY : NEXT_BTN_NORMAL;
+                dom.btnStepNext.textContent = mismatch ? 'Next anyway ›' : 'Next ›';
                 dom.stillNeeded.textContent = listed.length ? `Still needed: ${listed.map(m => m.label).join(', ')}` : '';
                 dom.stillNeeded.classList.toggle('hidden', !listed.length);
                 // A reading to type in: make sure the readings editor is open
@@ -2912,7 +2954,8 @@ Also rate how sure you are of each item: "high" (clearly readable), "medium" (re
                 dom.inputAppliance.value = '';
                 dom.inputLocation.value = state.item.location;
                 dom.testerFieldsBlock.classList.add('hidden');
-                dom.inputRatedVoltage.value = '';
+                setRatedVoltage(DEFAULT_RATED_VOLTAGE);
+                state.item.ratedVoltage = DEFAULT_RATED_VOLTAGE;
                 dom.inputRating.value = '';
                 dom.inputRetestMonths.value = String(state.retestMonths);
                 dom.inputNotes.value = '';
@@ -3082,15 +3125,12 @@ Also rate how sure you are of each item: "high" (clearly readable), "medium" (re
                 refreshSanityBanner();
             }
 
-            /** Next on step 4: PASS → Outcome; FAIL ends the item. Readings that contradict the result need a confirm. */
-            function finishTestStep(sanityConfirmed = false) {
-                const issues = refreshSanityBanner();
-                if (issues.length && !sanityConfirmed) {
-                    dom.verifyForm.scrollTop = 0;
-                    showConfirmDialog('Readings don\'t match the result', `${issues.join(' ')} Check the photo. Carry on anyway?`, () => finishTestStep(true));
-                    return;
-                }
-                state.item.sanityConfirmed = true;
+            /**
+             * Next on step 4: PASS → Outcome; FAIL ends the item. Readings that contradict the result
+             * show the red banner and a red "Next anyway ›" (refreshRequired); no pop-up (Dan).
+             */
+            function finishTestStep() {
+                refreshSanityBanner();
                 const status = state.currentDraft.status;
                 state.item.testResult = status;
                 if (status === 'FAIL') failItem('PAT test');
@@ -3313,7 +3353,6 @@ Also rate how sure you are of each item: "high" (clearly readable), "medium" (re
 
             function setModalOutcomeUI(outcome) {
                 state.currentDraft.status = outcome;
-                if (state.item) state.item.sanityConfirmed = false;
                 const off = 'py-2.5 rounded-xl font-extrabold text-sm border-2 transition flex items-center justify-center gap-1.5 bg-slate-900 border-slate-700 text-slate-400';
                 if (!outcome) {
                     // Test not complete: nothing pre-selected, the engineer must choose
@@ -3381,7 +3420,7 @@ Also rate how sure you are of each item: "high" (clearly readable), "medium" (re
              * Saves the open item. Every step must be answered up to the first fail (later steps are saved
              * as 'Not tested'); a not-OK item needs a comment. Editing updates the result in place.
              */
-            function handleSaveVerifiedRecord(evt, sanityConfirmed = false) {
+            function handleSaveVerifiedRecord(evt) {
                 if (evt) evt.preventDefault();
                 const it = state.item;
                 if (!it) return;
@@ -3391,7 +3430,7 @@ Also rate how sure you are of each item: "high" (clearly readable), "medium" (re
                 const testerSerial = editing ? dom.inputTesterSerial.value.trim().toUpperCase() : state.testerSerial;
 
                 if (!editing && !testerIsSet()) {
-                    openTesterSetup(() => handleSaveVerifiedRecord(null, sanityConfirmed));
+                    openTesterSetup(() => handleSaveVerifiedRecord(null));
                     return;
                 }
                 // Save is grey while anything is missing (shown orange, and listed under "Still needed")
@@ -3403,16 +3442,6 @@ Also rate how sure you are of each item: "high" (clearly readable), "medium" (re
                 const testSkipped = !it.legacy && (visualFailed || it.fuseOk === 'FAIL');
                 if (testSkipped) it.testResult = 'Not tested';
                 else if (!visualOnly) it.testResult = state.currentDraft.status;
-
-                // Readings that contradict the tester's result are usually a misread: make the engineer look
-                if (!testSkipped && !visualOnly && !it.sanityConfirmed && !sanityConfirmed) {
-                    const issues = refreshSanityBanner();
-                    if (issues.length) {
-                        showConfirmDialog('Readings don\'t match the result', `${issues.join(' ')} Check the photo. Save anyway?`,
-                            () => handleSaveVerifiedRecord(null, true));
-                        return;
-                    }
-                }
 
                 const result = itemResult(it);
                 if (!result.ok) state.printAfterSave = false;   // no labels for fails
@@ -3527,7 +3556,7 @@ Also rate how sure you are of each item: "high" (clearly readable), "medium" (re
                 state.printAfterSave = false;
                 state.item = blankItem();
                 Object.assign(state.item, {
-                    editingRecordId: rec.id, legacy, sanityConfirmed: true,
+                    editingRecordId: rec.id, legacy,
                     assetId: rec.assetId || '', appliance: rec.appliance || '', location: rec.location || '',
                     ratedVoltage: rec.ratedVoltage || '', rating: rec.rating || '', ratingUnit: rec.ratingUnit || 'W',
                     testType: rec.testType || 'Class I', retestMonths: rec.retestMonths || state.retestMonths,
@@ -3550,7 +3579,7 @@ Also rate how sure you are of each item: "high" (clearly readable), "medium" (re
                 dom.inputTestedBy.value = rec.testedBy || '';
                 dom.inputTesterSerial.value = rec.testerSerial || '';
                 dom.testerFieldsBlock.classList.remove('hidden');
-                dom.inputRatedVoltage.value = state.item.ratedVoltage;
+                setRatedVoltage(state.item.ratedVoltage);
                 dom.inputRating.value = state.item.rating;
                 setRatingUnit(state.item.ratingUnit);
                 dom.inputRetestMonths.value = String(state.item.retestMonths);
@@ -3969,10 +3998,13 @@ Also rate how sure you are of each item: "high" (clearly readable), "medium" (re
                 });
                 dom.verifyForm.addEventListener('input', (e) => {
                     syncItemFromForm();
-                    if (state.item && e.target.closest('section[data-step="test"]')) state.item.sanityConfirmed = false;
                     refreshSanityBanner();
                 });
                 dom.verifyForm.addEventListener('change', () => { syncItemFromForm(); refreshSanityBanner(); });
+                dom.selectRatedVoltage.addEventListener('change', () => {
+                    updateRatedVoltageUI();
+                    if (dom.selectRatedVoltage.value === 'other') dom.inputRatedVoltage.focus();
+                });
 
                 // Results Log Search & Filters
                 dom.searchRecordsInput.addEventListener('input', (e) => {
