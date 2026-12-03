@@ -1,1 +1,1 @@
-https://cuotos.github.io/patsnap550
+https://cuotos.github.io/PATSnap550
