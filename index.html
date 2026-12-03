@@ -577,18 +577,6 @@
                     <div id="readSummaryGrid" class="grid grid-cols-2 gap-2"></div>
                 </div>
 
-                <!-- PAT tester result (Dan decides; the AI fills it when it reads PASS/FAIL) -->
-                <div id="outcomeBlock" class="bg-slate-950/70 p-3 rounded-2xl border border-slate-800">
-                    <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1">PAT test result</span>
-                    <div class="grid grid-cols-2 gap-2">
-                        <button type="button" id="btnOutcomePass" class="py-3 rounded-xl font-extrabold text-sm border-2 transition flex items-center justify-center gap-1 bg-slate-900 border-slate-700 text-slate-400">✓ PASS</button>
-                        <button type="button" id="btnOutcomeFail" class="py-3 rounded-xl font-extrabold text-sm border-2 transition flex items-center justify-center gap-1 bg-slate-900 border-slate-700 text-slate-400">✕ FAIL</button>
-                    </div>
-                </div>
-
-                <!-- Tester FAIL that is within this cable's 0.1 + R limit (HPAT550 judges earth on a fixed 0.1 Ω) -->
-                <div id="longLeadHint" class="hidden rounded-2xl border-2 border-sky-500 bg-sky-950/60 p-3.5 text-sm font-bold text-sky-100"></div>
-
                 <!-- Debug info for the latest read (only when Debug is on in More options) -->
                 <details id="debugPanel" class="hidden bg-slate-950/60 border border-sky-800 rounded-2xl" open>
                     <summary class="px-3.5 py-3 text-sm font-semibold text-sky-300 cursor-pointer select-none">Debug: how this was read</summary>
@@ -642,11 +630,19 @@
                     <div id="readingsEarthIns" class="grid grid-cols-2 gap-3">
                         <div>
                             <label for="inputEarth" class="block text-[11px] font-bold text-slate-400 mb-1">Earth cont. R<sub>PE</sub> (Ω)</label>
-                            <input id="inputEarth" type="text" placeholder="e.g. 0.02 Ω" class="w-full min-w-0 px-3 py-3 rounded-xl bg-slate-900 border border-slate-700 focus:border-yellow-400 focus:outline-none font-mono font-bold text-white text-base text-center">
+                            <div class="flex gap-1.5">
+                            <!-- ">20": the tester's open-earth reading (the number keypad has no >) -->
+                            <input id="inputEarth" type="text" inputmode="decimal" placeholder="e.g. 0.02" class="flex-1 w-full min-w-0 px-2 py-3 rounded-xl bg-slate-900 border border-slate-700 focus:border-yellow-400 focus:outline-none font-mono font-bold text-white text-base text-center">
+                            <button type="button" id="btnEarthOverRange" class="shrink-0 px-2.5 py-3 rounded-xl bg-slate-800 border border-slate-700 text-yellow-400 font-mono font-extrabold text-sm">&gt;20</button>
+                            </div>
                         </div>
                         <div>
                             <label for="inputInsulation" class="block text-[11px] font-bold text-slate-400 mb-1">Insulation R<sub>ISO</sub> (MΩ)</label>
-                            <input id="inputInsulation" type="text" placeholder="e.g. >100 MΩ" class="w-full min-w-0 px-3 py-3 rounded-xl bg-slate-900 border border-slate-700 focus:border-yellow-400 focus:outline-none font-mono font-bold text-white text-base text-center">
+                            <div class="flex gap-1.5">
+                                <input id="inputInsulation" type="text" inputmode="decimal" placeholder="e.g. 45.2" class="flex-1 w-full min-w-0 px-2 py-3 rounded-xl bg-slate-900 border border-slate-700 focus:border-yellow-400 focus:outline-none font-mono font-bold text-white text-base text-center">
+                                <!-- One tap for the tester's over-range reading (typing > on a phone keypad is fiddly) -->
+                                <button type="button" id="btnInsOverRange" class="shrink-0 px-2.5 py-3 rounded-xl bg-slate-800 border border-slate-700 text-yellow-400 font-mono font-extrabold text-sm">&gt;100</button>
+                            </div>
                         </div>
                     </div>
 
@@ -673,6 +669,24 @@
                     </div>
                     </div>
                 </div>
+
+                <!-- "No load" on the tester screen: ticked by the AI or by hand; written into the Comments -->
+                <button type="button" id="btnNoLoad" aria-pressed="false" class="w-full py-3 px-4 rounded-2xl border-2 border-slate-700 bg-slate-900 text-slate-300 font-bold text-sm text-left">☐ Tester showed "No load"</button>
+                <div id="noLoadHint" class="hidden rounded-2xl border-2 border-amber-400 bg-amber-950/60 p-3.5 text-sm font-bold text-amber-200">
+                    No load: the item may be switched off or have an open fuse, so its insides may not have been tested. Switch it on and test again if you can. If it can't be turned on, carry on: "No load" is added to the Comments.
+                </div>
+
+                <!-- PAT tester result, after the readings (Dan decides; the AI fills it when it reads PASS/FAIL) -->
+                <div id="outcomeBlock" class="bg-slate-950/70 p-3 rounded-2xl border border-slate-800">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1">PAT test result</span>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" id="btnOutcomePass" class="py-3 rounded-xl font-extrabold text-sm border-2 transition flex items-center justify-center gap-1 bg-slate-900 border-slate-700 text-slate-400">✓ PASS</button>
+                        <button type="button" id="btnOutcomeFail" class="py-3 rounded-xl font-extrabold text-sm border-2 transition flex items-center justify-center gap-1 bg-slate-900 border-slate-700 text-slate-400">✕ FAIL</button>
+                    </div>
+                </div>
+
+                <!-- Tester FAIL that is within this cable's 0.1 + R limit (HPAT550 judges earth on a fixed 0.1 Ω) -->
+                <div id="longLeadHint" class="hidden rounded-2xl border-2 border-sky-500 bg-sky-950/60 p-3.5 text-sm font-bold text-sky-100"></div>
                 </div>
                 </section>
 
@@ -1079,6 +1093,8 @@
                 photoCheckDetails: document.getElementById('photoCheckDetails'),
                 readSummaryGrid: document.getElementById('readSummaryGrid'),
                 outcomeBlock: document.getElementById('outcomeBlock'),
+                btnNoLoad: document.getElementById('btnNoLoad'),
+                noLoadHint: document.getElementById('noLoadHint'),
                 btnEditReadings: document.getElementById('btnEditReadings'),
                 btnEditReadingsLabel: document.getElementById('btnEditReadingsLabel'),
                 btnEditReadingsChevron: document.getElementById('btnEditReadingsChevron'),
@@ -2132,6 +2148,7 @@ Screen layout:
 - A large green "PASS" or red "FAIL" word appears only when the test is complete.
 - A small limits line like "RPE ≤0.1Ω, RISO ≥1MΩ" or "RISO ≥2MΩ" shows the pass limits. It is NOT a reading — never report its numbers.
 - Icons next to readings (tick, cross, question mark) are not values.
+- The words "No load" may appear when the tester found no load (item switched off, or an open fuse). no_load is true only if those words are visible.
 
 Rules:
 - result is "none" unless a large PASS or FAIL word is visible.
@@ -2151,9 +2168,10 @@ Rules:
                     earth_value: { type: 'string', description: 'Ohms without unit, e.g. "0.02" or ">20"; empty unless earth_status is value' },
                     insulation_status: { type: 'string', enum: ['value', 'not_tested', 'not_shown', 'unreadable'] },
                     insulation_value: { type: 'string', description: 'Megohms without unit, e.g. ">100" or "45.2"; empty unless insulation_status is value' },
-                    polarity: { type: 'string', enum: ['Correct', 'Incorrect', 'not_tested', 'not_shown', 'unreadable'] }
+                    polarity: { type: 'string', enum: ['Correct', 'Incorrect', 'not_tested', 'not_shown', 'unreadable'] },
+                    no_load: { type: 'boolean', description: 'The words "No load" are on the screen' }
                 },
-                required: ['screen_found', 'test_type', 'interim', 'result', 'voltage', 'earth_status', 'earth_value', 'insulation_status', 'insulation_value', 'polarity']
+                required: ['screen_found', 'test_type', 'interim', 'result', 'voltage', 'earth_status', 'earth_value', 'insulation_status', 'insulation_value', 'polarity', 'no_load']
             };
 
             // Debug only: the AI's own rating of how sure it is (not a measured confidence)
@@ -2313,6 +2331,7 @@ Also rate how sure you are of each item: "high" (clearly readable), "medium" (re
 
                 return {
                     status, interim: !complete, testType, earth, insulation, voltage, polarity, found,
+                    noLoad: ai.no_load === true,
                     ocrFailed: !ai.screen_found, readBy: 'ai', suggestedAppliance: ''
                 };
             }
@@ -2633,6 +2652,7 @@ Also rate how sure you are of each item: "high" (clearly readable), "medium" (re
                     testType: '', retestMonths: state.retestMonths,
                     plugOk: '', cableOk: '', casingOk: '', fuseRating: '', fuseOk: '',
                     testResult: '', testMethod: '', markedNotOk: false, notes: '',
+                    noLoad: false,          // tester showed "No load"; recorded in the Comments
                     legacy: false           // a result saved before the step-by-step flow (no plug/cable/casing answers)
                 };
             }
@@ -3210,13 +3230,13 @@ Also rate how sure you are of each item: "high" (clearly readable), "medium" (re
                 dom.inputCableLength.value = prev.cableLength || '';
                 setModalTestTypeUI(prev.testType || '');
                 syncItemFromForm();
-                if (it.testType) advanceTo('visual');
-                else refreshRequired();
+                refreshRequired();   // stays on Item details so the engineer can check them (Dan)
             }
 
             /** Shows the check screen; pushes the item's first history entry when it has none yet */
             function openItemModal() {
                 if (state.stepHistory === 0) pushStepHistory();
+                updateNoLoadUI();
                 dom.verifyModal.classList.remove('hidden');
                 updateLabelPreview();
                 syncCamera();
@@ -3316,6 +3336,10 @@ Also rate how sure you are of each item: "high" (clearly readable), "medium" (re
 
                 // Show what the scanner actually read, and flag anything it missed
                 renderReadSummary(parsed);
+                // "No load" read from the screen; a retake without it clears only a flag the app set
+                if (parsed.noLoad) setNoLoad(true);
+                else if (it.noLoad) setNoLoad(false);
+                else updateNoLoadUI();
                 dom.ocrFailBanner.textContent = parsed.failReason || "Couldn't read the screen. Check the photo and type the readings in below.";
                 dom.ocrFailBanner.classList.toggle('hidden', !parsed.ocrFailed);
                 const earthMissing = classHasEarth(it.testType) && (!found.earth || !dom.inputEarth.value.trim());
@@ -3333,6 +3357,33 @@ Also rate how sure you are of each item: "high" (clearly readable), "medium" (re
                 openItemModal();
                 goToStep('test');
                 refreshSanityBanner();
+            }
+
+            /**
+             * "No load" on the tester: shown as a toggle + warning on step 4 and recorded in the Comments
+             * (no column of its own). PASS is still allowed: some items can't be switched on (Dan).
+             */
+            const NO_LOAD_RE = /\bno load\b\.?\s*/i;
+            function setNoLoad(on) {
+                const it = state.item;
+                if (!it) return;
+                it.noLoad = !!on;
+                let notes = dom.inputNotes.value.trim();
+                if (on && !NO_LOAD_RE.test(notes)) notes = notes ? `No load. ${notes}` : 'No load';
+                if (!on) notes = notes.replace(NO_LOAD_RE, '').trim();
+                dom.inputNotes.value = notes;
+                syncItemFromForm();
+                updateNoLoadUI();
+            }
+            function updateNoLoadUI() {
+                const on = !!(state.item && state.item.noLoad);
+                dom.btnNoLoad.setAttribute('aria-pressed', String(on));
+                dom.btnNoLoad.textContent = `${on ? '☑' : '☐'} Tester showed "No load"`;
+                dom.btnNoLoad.classList.toggle('border-amber-400', on);
+                dom.btnNoLoad.classList.toggle('text-amber-200', on);
+                dom.btnNoLoad.classList.toggle('border-slate-700', !on);
+                dom.btnNoLoad.classList.toggle('text-slate-300', !on);
+                dom.noLoadHint.classList.toggle('hidden', !on);
             }
 
             /** "Enter manually": no photo, every reading blank, PASS/FAIL chosen by the engineer */
@@ -3619,6 +3670,7 @@ Also rate how sure you are of each item: "high" (clearly readable), "medium" (re
                 const visualOnly = classVisualOnly(testType);
                 dom.readingsEarthIns.classList.toggle('hidden', visualOnly);
                 dom.readingsVoltPol.classList.toggle('hidden', visualOnly);
+                document.getElementById('btnEarthOverRange').classList.toggle('hidden', !classHasEarth(testType));
                 if (visualOnly) {
                     // Keep what was read/typed, so a mistaken tap on Class III can be undone
                     if (!state.currentDraft.beforeClassIII) {
@@ -3801,7 +3853,7 @@ Also rate how sure you are of each item: "high" (clearly readable), "medium" (re
                     plugOk: rec.plugOk || '', cableOk: rec.cableOk || '', casingOk: rec.casingOk || '',
                     fuseRating: rec.fuseRating || '', fuseOk: rec.fuseOk || '',
                     testResult, testMethod: rec.testMethod || (legacy ? (rec.photo ? 'photo' : 'manual') : ''),
-                    markedNotOk: !!rec.markedNotOk, notes: rec.notes || ''
+                    markedNotOk: !!rec.markedNotOk, notes: rec.notes || '', noLoad: NO_LOAD_RE.test(rec.notes || '')
                 });
                 state.currentDraft = {
                     sourceCanvas: null, imageDataUrl: rec.photo || '', processedDataUrl: rec.photo || '', rawOcr: '',
@@ -4258,9 +4310,23 @@ Also rate how sure you are of each item: "high" (clearly readable), "medium" (re
                 });
                 dom.verifyForm.addEventListener('input', (e) => {
                     syncItemFromForm();
+                    // Comments edited by hand: the No load toggle follows them
+                    if (e.target === dom.inputNotes && state.item) {
+                        state.item.noLoad = NO_LOAD_RE.test(dom.inputNotes.value);
+                        updateNoLoadUI();
+                    }
                     refreshSanityBanner();
                 });
                 dom.verifyForm.addEventListener('change', () => { syncItemFromForm(); refreshSanityBanner(); });
+                dom.btnNoLoad.addEventListener('click', () => setNoLoad(!(state.item && state.item.noLoad)));
+                // ">100" / ">20": the HPAT550's over-range readings, written the way the AI writes them
+                const fillOverRange = (input, text) => {
+                    input.value = text;
+                    markNeedsCheck(input, false);
+                    input.dispatchEvent(new Event('input', { bubbles: true }));
+                };
+                document.getElementById('btnInsOverRange').addEventListener('click', () => fillOverRange(dom.inputInsulation, '>100 MΩ'));
+                document.getElementById('btnEarthOverRange').addEventListener('click', () => fillOverRange(dom.inputEarth, '>20 Ω'));
                 dom.selectRatedVoltage.addEventListener('change', () => {
                     updateRatedVoltageUI();
                     if (dom.selectRatedVoltage.value === 'other') dom.inputRatedVoltage.focus();
