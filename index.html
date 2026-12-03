@@ -101,9 +101,9 @@
                 </div>
             </div>
 
-            <!-- Next Asset Tag Indicator -->
+            <!-- Next PAT ID Indicator -->
             <div class="text-right">
-                <span class="text-[10px] uppercase tracking-wider text-slate-400 block">Next Tag</span>
+                <span class="text-[10px] uppercase tracking-wider text-slate-400 block">Next PAT ID</span>
                 <span id="headerNextAssetId" class="font-mono text-sm font-bold text-yellow-400 bg-slate-800/90 px-2.5 py-1 rounded-lg border border-slate-700">PAT-001</span>
             </div>
         </div>
@@ -303,7 +303,7 @@
                     <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
                     </svg>
-                    <input id="searchRecordsInput" type="text" placeholder="Search Asset ID, Appliance, Location..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-900 border border-slate-800 focus:border-yellow-400 focus:outline-none text-sm text-white placeholder-slate-500">
+                    <input id="searchRecordsInput" type="text" placeholder="Search PAT ID, asset tag, item, location..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-900 border border-slate-800 focus:border-yellow-400 focus:outline-none text-sm text-white placeholder-slate-500">
                 </div>
                 <div class="flex rounded-xl bg-slate-900 p-1 border border-slate-800 shrink-0">
                     <button type="button" data-filter="ALL" class="filter-pill flex-1 sm:flex-initial px-3.5 py-1.5 rounded-lg text-xs font-bold bg-yellow-400 text-slate-950 transition">All</button>
@@ -378,19 +378,23 @@
                 </div>
 
                 <section data-step="about" class="flex flex-col gap-4">
-                <!-- Asset ID & Appliance Description -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <!-- PAT ID (ours, auto-numbered, on the label) · Asset tag (the item's own tag, optional) · description -->
+                <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label for="inputAssetId" class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Asset ID / Tag # *</label>
+                        <label for="inputAssetId" class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">PAT ID *</label>
                         <div class="flex gap-1.5">
-                            <input id="inputAssetId" type="text" required placeholder="PAT-001" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-yellow-400 focus:outline-none font-mono font-bold text-yellow-400 text-sm">
-                            <button type="button" id="btnAutoIncrementId" title="Generate Next ID" class="px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-mono text-slate-300 border border-slate-700">Auto</button>
+                            <input id="inputAssetId" type="text" required placeholder="DP-001" class="w-full min-w-0 px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-yellow-400 focus:outline-none font-mono font-bold text-yellow-400 text-sm">
+                            <button type="button" id="btnAutoIncrementId" title="Generate Next ID" class="px-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-mono text-slate-300 border border-slate-700">Auto</button>
                         </div>
                     </div>
                     <div>
-                        <label for="inputAppliance" class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Item description *</label>
-                        <input id="inputAppliance" type="text" required placeholder="e.g. Kettle, Monitor, Lead" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-yellow-400 focus:outline-none text-white text-sm">
+                        <label for="inputAssetTag" class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Asset tag (optional)</label>
+                        <input id="inputAssetTag" type="text" placeholder="Item's own tag" class="w-full min-w-0 px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-yellow-400 focus:outline-none font-mono font-bold text-white text-sm">
                     </div>
+                </div>
+                <div>
+                    <label for="inputAppliance" class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Item description (optional)</label>
+                    <input id="inputAppliance" type="text" placeholder="e.g. Kettle, Monitor, Lead" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-yellow-400 focus:outline-none text-white text-sm">
                 </div>
 
                 <!-- Location / Room -->
@@ -471,7 +475,7 @@
                     </div>
                     <button type="button" id="btnVisualAllPass" class="w-full py-4 rounded-2xl bg-emerald-500/20 border-2 border-emerald-500 text-emerald-400 text-lg font-extrabold">✓ All pass</button>
                     <div class="flex items-center gap-3">
-                        <span class="flex-1 text-lg font-bold text-white">Plug OK?</span>
+                        <span class="flex-1 text-lg font-bold text-white">Plug OK? <span class="block text-xs font-semibold text-slate-400">BS1363</span></span>
                         <button type="button" class="pf-btn" data-check="plug" data-value="PASS">P</button>
                         <button type="button" class="pf-btn" data-check="plug" data-value="FAIL">F</button>
                     </div>
@@ -515,7 +519,7 @@
                         </details>
                     </div>
                     <div>
-                        <span class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Fuse fitted</span>
+                        <span class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Fuse fitted <span class="normal-case tracking-normal font-semibold">· BS1362</span></span>
                         <div class="grid grid-cols-5 gap-2">
                             <button type="button" class="fuse-btn" data-amps="3">3 A</button>
                             <button type="button" class="fuse-btn" data-amps="5">5 A</button>
@@ -747,7 +751,7 @@
                 <input id="setupTestedBy" type="text" autocomplete="name" class="w-full px-3.5 py-3 rounded-xl bg-slate-950 border border-slate-700 focus:border-yellow-400 focus:outline-none text-white">
             </div>
             <div>
-                <label for="setupIdPrefix" class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Asset ID prefix (e.g. DP- gives DP-001)</label>
+                <label for="setupIdPrefix" class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">PAT ID prefix (e.g. DP- gives DP-001)</label>
                 <input id="setupIdPrefix" type="text" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="DP-" class="w-full px-3.5 py-3 rounded-xl bg-slate-950 border border-slate-700 focus:border-yellow-400 focus:outline-none text-white font-mono">
             </div>
             <div>
@@ -816,7 +820,7 @@
         <table class="print-table">
             <thead>
                 <tr>
-                    <th>Asset ID</th>
+                    <th>PAT ID / Asset tag</th>
                     <th>Appliance</th>
                     <th>Location</th>
                     <th>Class</th>
@@ -870,7 +874,7 @@
                 testedBy: '',
                 testerSerial: '',
                 testerCalDue: '',
-                idPrefix: '',           // Asset ID prefix from the tester setup; blank = initials + '-'
+                idPrefix: '',           // PAT ID prefix from the tester setup; blank = initials + '-'
                 printer: null,          // { device, char } while a label printer is connected
                 printerWanted: false,   // connected at some point this session (warn if it drops)
                 printerBusy: false,
@@ -969,6 +973,7 @@
                 inputNotesLabel: document.getElementById('inputNotesLabel'),
                 btnStepBackOutcome: document.getElementById('btnStepBackOutcome'),
                 inputAssetId: document.getElementById('inputAssetId'),
+                inputAssetTag: document.getElementById('inputAssetTag'),
                 btnAutoIncrementId: document.getElementById('btnAutoIncrementId'),
                 inputAppliance: document.getElementById('inputAppliance'),
                 inputLocation: document.getElementById('inputLocation'),
@@ -1204,12 +1209,12 @@
                 return ini ? `${ini}-` : 'PAT-';
             }
 
-            /** The Asset ID prefix in use: the one set in the tester setup, else initials + '-' */
+            /** The PAT ID prefix in use: the one set in the tester setup, else initials + '-' */
             function currentIdPrefix() {
                 return state.idPrefix || defaultIdPrefix(state.testedBy);
             }
 
-            /** Next Asset ID: prefix + (highest number already used with this prefix) + 1, e.g. DP-003 */
+            /** Next PAT ID: prefix + (highest number already used with this prefix) + 1, e.g. DP-003 */
             function generateNextAssetId() {
                 const prefix = currentIdPrefix();
                 const esc = prefix.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -1414,6 +1419,7 @@
                 const ins = done(rec.insulation) ? `I ${bare(rec.insulation)}${done(rec.voltage) ? ' @' + rec.voltage : ''}` : '';
                 const lines = [
                     [rec.status, rec.assetId, rec.appliance ? String(rec.appliance).slice(0, 24) : ''].filter(Boolean).join(' '),
+                    rec.assetTag ? `Tag ${String(rec.assetTag).slice(0, 20)}` : '',
                     [rec.formattedDate ? `T:${rec.formattedDate}` : '', rec.retestDate ? `R:${rec.retestDate}` : ''].filter(Boolean).join(' '),
                     [rec.testType, rec.ratedVoltage ? `${rec.ratedVoltage}V` : '', rec.rating ? `${rec.rating}${rec.ratingUnit || ''}` : ''].filter(Boolean).join(' '),
                     visual,
@@ -1453,7 +1459,7 @@
 
             /**
              * Draws the PAT label, black on white, 320 dots wide.
-             * Text is the Asset ID, T: test date and R: retest date; the tester's name etc. are only in the QR.
+             * Text is the PAT ID, T: test date and R: retest date; the tester's name etc. are only in the QR.
              * 40×30 mm (240 dots tall): result bar across the top, text left, QR right.
              * 40×20 mm (160 dots tall): QR down the right, result bar + text on the left.
              */
@@ -1561,7 +1567,7 @@
             // Lets the label layout be checked without a printer (window.PAT_LABEL_PREVIEW(record, size) → data URL)
             window.PAT_LABEL_PREVIEW = (rec, size) => rec.status === 'FAIL' ? null : drawLabel(rec, size).toDataURL('image/png');
             // Test hook: pure helpers and the open item, for the headless tests
-            window.PAT_INTERNALS = { labelQrText, fuseHint, initialsOf, itemOutcome, retestDateFrom, earthLimitFor, STEPS, item: () => state.item ? JSON.parse(JSON.stringify(state.item)) : null };
+            window.PAT_INTERNALS = { labelQrText, recordToRow, get GSHEET_HEADER() { return GSHEET_HEADER; }, fuseHint, initialsOf, itemOutcome, retestDateFrom, earthLimitFor, STEPS, item: () => state.item ? JSON.parse(JSON.stringify(state.item)) : null };
 
             /** The result as currently shown on the check screen, shaped like a saved record (for the label preview) */
             function draftRecordFromForm() {
@@ -2585,7 +2591,7 @@ Also rate how sure you are of each item: "high" (clearly readable), "medium" (re
             function blankItem() {
                 return {
                     id: null, editingRecordId: null, step: 'about', trail: ['about'],
-                    assetId: '', appliance: '', location: '', ratedVoltage: '', rating: '', ratingUnit: 'W',
+                    assetId: '', assetTag: '', appliance: '', location: '', ratedVoltage: '', rating: '', ratingUnit: 'W',
                     testType: '', retestMonths: state.retestMonths,
                     plugOk: '', cableOk: '', casingOk: '', fuseRating: '', fuseOk: '',
                     testResult: '', testMethod: '', markedNotOk: false, notes: '',
@@ -2598,6 +2604,7 @@ Also rate how sure you are of each item: "high" (clearly readable), "medium" (re
                 const it = state.item;
                 if (!it) return;
                 it.assetId = dom.inputAssetId.value.trim();
+                it.assetTag = dom.inputAssetTag.value.trim();
                 it.appliance = dom.inputAppliance.value.trim();
                 it.location = dom.inputLocation.value.trim();
                 it.ratedVoltage = getRatedVoltage();
@@ -2641,7 +2648,7 @@ Also rate how sure you are of each item: "high" (clearly readable), "medium" (re
                 const it = state.item;
                 if (!it) return false;
                 if (it.editingRecordId) return true;
-                return !!(it.appliance || it.ratedVoltage !== DEFAULT_RATED_VOLTAGE || it.rating || it.testType || it.plugOk || it.cableOk
+                return !!(it.assetTag || it.appliance || it.ratedVoltage !== DEFAULT_RATED_VOLTAGE || it.rating || it.testType || it.plugOk || it.cableOk
                     || it.casingOk || it.fuseRating || it.fuseOk || it.testResult || it.notes);
             }
 
@@ -2796,8 +2803,7 @@ Also rate how sure you are of each item: "high" (clearly readable), "medium" (re
                 const add = (label, el) => out.push({ label, el });
                 const rowOf = sel => { const e = dom.verifyForm.querySelector(sel); return e ? e.parentElement : null; };
                 if (step === 'about') {
-                    if (!dom.inputAssetId.value.trim()) add('Asset ID', dom.inputAssetId);
-                    if (!dom.inputAppliance.value.trim()) add('Item description', dom.inputAppliance);
+                    if (!dom.inputAssetId.value.trim()) add('PAT ID', dom.inputAssetId);
                     if (dom.selectRatedVoltage.value === 'other' && !dom.inputRatedVoltage.value.trim()) add('Voltage', dom.inputRatedVoltage);
                     if (!state.currentDraft.testType) add('Class', rowOf('.testtype-btn'));
                     if (it.editingRecordId) {
@@ -2951,6 +2957,7 @@ Also rate how sure you are of each item: "high" (clearly readable), "medium" (re
 
                 dom.verifyModalTitle.textContent = 'New item';
                 dom.inputAssetId.value = state.item.assetId;
+                dom.inputAssetTag.value = '';
                 dom.inputAppliance.value = '';
                 dom.inputLocation.value = state.item.location;
                 dom.testerFieldsBlock.classList.add('hidden');
@@ -3455,6 +3462,7 @@ Also rate how sure you are of each item: "high" (clearly readable), "medium" (re
                 const hasEarth = classHasEarth(it.testType);
                 const fields = {
                     assetId: it.assetId || generateNextAssetId(),
+                    assetTag: it.assetTag,
                     appliance: it.appliance,
                     location: it.location,
                     testType: it.testType,
@@ -3540,7 +3548,7 @@ Also rate how sure you are of each item: "high" (clearly readable), "medium" (re
                 renderRecordsLog();
                 closeVerificationModal();
 
-                showToast(`Saved ${record.assetId} (${record.appliance}) — ${record.status === 'PASS' ? 'OK to use' : 'not OK to use'}`, record.status === 'PASS' ? 'success' : 'error');
+                showToast(`Saved ${record.assetId}${record.appliance ? ` (${record.appliance})` : ''} — ${record.status === 'PASS' ? 'OK to use' : 'not OK to use'}`, record.status === 'PASS' ? 'success' : 'error');
             }
 
             /** Opens a saved result on step 1, pre-filled, with the step names as tabs. Saving updates it in place. */
@@ -3557,7 +3565,7 @@ Also rate how sure you are of each item: "high" (clearly readable), "medium" (re
                 state.item = blankItem();
                 Object.assign(state.item, {
                     editingRecordId: rec.id, legacy,
-                    assetId: rec.assetId || '', appliance: rec.appliance || '', location: rec.location || '',
+                    assetId: rec.assetId || '', assetTag: rec.assetTag || '', appliance: rec.appliance || '', location: rec.location || '',
                     ratedVoltage: rec.ratedVoltage || '', rating: rec.rating || '', ratingUnit: rec.ratingUnit || 'W',
                     testType: rec.testType || 'Class I', retestMonths: rec.retestMonths || state.retestMonths,
                     plugOk: rec.plugOk || '', cableOk: rec.cableOk || '', casingOk: rec.casingOk || '',
@@ -3574,6 +3582,7 @@ Also rate how sure you are of each item: "high" (clearly readable), "medium" (re
 
                 dom.verifyModalTitle.textContent = `Edit ${rec.assetId}`;
                 dom.inputAssetId.value = state.item.assetId;
+                dom.inputAssetTag.value = state.item.assetTag;
                 dom.inputAppliance.value = state.item.appliance;
                 dom.inputLocation.value = state.item.location;
                 dom.inputTestedBy.value = rec.testedBy || '';
@@ -3640,9 +3649,7 @@ Also rate how sure you are of each item: "high" (clearly readable), "medium" (re
                 const filtered = state.records.filter(rec => {
                     const matchesFilter = state.activeFilter === 'ALL' || rec.status === state.activeFilter;
                     const matchesSearch = !q ||
-                        rec.assetId.toLowerCase().includes(q) ||
-                        rec.appliance.toLowerCase().includes(q) ||
-                        rec.location.toLowerCase().includes(q) ||
+                        [rec.assetId, rec.assetTag, rec.appliance, rec.location].some(v => String(v || '').toLowerCase().includes(q)) ||
                         (rec.notes && rec.notes.toLowerCase().includes(q));
                     return matchesFilter && matchesSearch;
                 });
@@ -3670,10 +3677,11 @@ Also rate how sure you are of each item: "high" (clearly readable), "medium" (re
                                 <div>
                                     <div class="flex items-center gap-2 flex-wrap">
                                         <span class="font-mono font-extrabold text-sm text-yellow-400">${escapeHtml(rec.assetId)}</span>
+                                        ${rec.assetTag ? `<span class="font-mono text-xs font-bold px-2 py-0.5 rounded-md bg-slate-950 text-slate-200 border border-slate-700">Tag ${escapeHtml(rec.assetTag)}</span>` : ''}
                                         <span class="text-xs font-bold px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 border border-slate-700">${escapeHtml(classLabel(rec.testType))}</span>
                                         <span class="text-[11px] text-slate-400">${escapeHtml(rec.formattedDate)} • ${escapeHtml(rec.formattedTime)}${rec.retestDate ? ` • retest ${escapeHtml(rec.retestDate)}` : ''}${initialsOf(rec.testedBy) ? ` • ${escapeHtml(initialsOf(rec.testedBy))}` : ''}</span>
                                     </div>
-                                    <h3 class="font-bold text-base text-white mt-1">${escapeHtml(rec.appliance)}</h3>
+                                    ${rec.appliance ? `<h3 class="font-bold text-base text-white mt-1">${escapeHtml(rec.appliance)}</h3>` : ''}
                                     ${rec.location ? `<p class="text-xs text-slate-400 flex items-center gap-1 mt-0.5">
                                         <span>📍</span> ${escapeHtml(rec.location)}
                                     </p>` : ''}
@@ -3729,7 +3737,8 @@ Also rate how sure you are of each item: "high" (clearly readable), "medium" (re
                 }
 
                 const headers = [
-                    'Asset ID',
+                    'PAT ID',
+                    'Asset Tag',
                     'Appliance Description',
                     'Location / Room',
                     'Test Type',
@@ -3755,6 +3764,7 @@ Also rate how sure you are of each item: "high" (clearly readable), "medium" (re
                 state.records.forEach(r => {
                     const row = [
                         r.assetId,
+                        r.assetTag || '',
                         r.appliance,
                         r.location,
                         classLabel(r.testType),
@@ -3816,7 +3826,7 @@ Also rate how sure you are of each item: "high" (clearly readable), "medium" (re
 
                 dom.printTableBody.innerHTML = state.records.map(r => `
                     <tr>
-                        <td style="font-family:monospace; font-weight:bold;">${escapeHtml(r.assetId)}</td>
+                        <td style="font-family:monospace; font-weight:bold;">${escapeHtml(r.assetId)}${r.assetTag ? `<br><span style="font-weight:normal; color:#555;">${escapeHtml(r.assetTag)}</span>` : ''}</td>
                         <td>${escapeHtml(r.appliance)}</td>
                         <td>${escapeHtml(r.location)}</td>
                         <td>${escapeHtml(classLabel(r.testType))}</td>
@@ -3955,7 +3965,12 @@ Also rate how sure you are of each item: "high" (clearly readable), "medium" (re
                 dom.btnOutcomePass.addEventListener('click', () => setModalOutcomeUI('PASS'));
                 dom.btnOutcomeFail.addEventListener('click', () => setModalOutcomeUI('FAIL'));
                 // Step-by-step item
-                dom.btnStartItem.addEventListener('click', startNewItem);
+                dom.btnStartItem.addEventListener('click', () => {
+                    startNewItem();
+                    // Straight into the description with the keyboard up. Must stay synchronous inside the
+                    // tap: phones (iOS especially) only open the keyboard for a focus during the user's tap.
+                    if (state.item && !dom.verifyModal.classList.contains('hidden')) dom.inputAppliance.focus();
+                });
                 dom.btnStepNext.addEventListener('click', nextStep);
                 dom.btnStepBack.addEventListener('click', () => prevStep(false));
                 dom.btnRatingW.addEventListener('click', () => setRatingUnit('W'));
@@ -4099,13 +4114,14 @@ Also rate how sure you are of each item: "high" (clearly readable), "medium" (re
             const GSYNC_SCOPE = 'https://www.googleapis.com/auth/drive.file';
             const GSHEET_NAME = 'PAT Snap 550 Register';
             const GSHEET_TAB = 'Register';
-            const GSHEET_HEADER = ['Record ID', 'Date', 'Time', 'Asset ID', 'Appliance', 'Location', 'Class', 'Visual', 'Earth (Ω)', 'Insulation (MΩ)', 'Voltage', 'Polarity', 'Result', 'Notes', 'Tested By', 'Instrument Serial', 'Photo', 'Timestamp', 'Updated',
-                'Cable Size (mm²)', 'Cable Length (m)', 'Earth Limit (Ω)', 'Calibrated Until', 'Retest (months)', 'Retest Due'];
-            const GSHEET_LAST_COL = 'Y';
-            const GSHEET_HEADER_VERSION = 2; // bump when columns are added: rewrites row 1 of an existing Sheet
+            const GSHEET_HEADER = ['Record ID', 'Date', 'Time', 'PAT ID', 'Appliance', 'Location', 'Class', 'Visual', 'Earth (Ω)', 'Insulation (MΩ)', 'Voltage', 'Polarity', 'Result', 'Notes', 'Tested By', 'Instrument Serial', 'Photo', 'Timestamp', 'Updated',
+                'Cable Size (mm²)', 'Cable Length (m)', 'Earth Limit (Ω)', 'Calibrated Until', 'Retest (months)', 'Retest Due',
+                'Asset Tag'];
+            const GSHEET_LAST_COL = 'Z';
+            const GSHEET_HEADER_VERSION = 3; // bump when columns are added: rewrites row 1 of an existing Sheet
             // Record fields for columns B–P (in order); these are compared to spot edits made in the Sheet
             const GSHEET_FIELDS = ['formattedDate', 'formattedTime', 'assetId', 'appliance', 'location', 'testType', 'visualCheck', 'earth', 'insulation', 'voltage', 'polarity', 'status', 'notes', 'testedBy', 'testerSerial'];
-            // Columns T–Y (added later, after Updated, so older Sheets keep their layout). `key` null = worked out, never read back.
+            // Columns T–Z (added later, after Updated, so older Sheets keep their layout). `key` null = worked out, never read back.
             const csaKey = v => { const n = parseFloat(String(v).replace(',', '.')); return Object.keys(LEAD_LIMIT_TABLE).find(k => parseFloat(k) === n) || String(v || ''); };
             const isoFromUk = v => { const m = String(v || '').match(/^(\d{2})\/(\d{2})\/(\d{4})$/); return m ? `${m[3]}-${m[2]}-${m[1]}` : String(v || ''); };
             const GSHEET_EXTRA = [
@@ -4114,7 +4130,8 @@ Also rate how sure you are of each item: "high" (clearly readable), "medium" (re
                 { key: null, out: r => recordEarthLimit(r) },
                 { key: 'testerCalDue', out: r => ukDate(r.testerCalDue), in: v => isoFromUk(v) },
                 { key: 'retestMonths', out: r => r.retestMonths ? String(r.retestMonths) : '', in: v => v === '' ? '' : (parseInt(v, 10) || '') },
-                { key: 'retestDate', out: r => r.retestDate || '', in: v => String(v) }
+                { key: 'retestDate', out: r => r.retestDate || '', in: v => String(v) },
+                { key: 'assetTag', out: r => r.assetTag || '', in: v => String(v) }   // Z, added with the PAT ID / Asset tag split
             ];
             const GSHEET_EXTRA_START = 19; // column T
 
